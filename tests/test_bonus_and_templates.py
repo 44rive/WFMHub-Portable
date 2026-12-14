@@ -15,6 +15,7 @@ from wfmhub.bonus import DEFAULT_BONUS_KPIS, import_bonus_matrix, build_bonus_pe
 from wfmhub.config import load_config
 from wfmhub.database import connect, migrate
 from wfmhub.on_demand_analysis import build_analysis_workbook
+from wfmhub.mapping import load_queue_mapping
 from wfmhub.service_flash import build_service_flashes_workbook
 from wfmhub.service_profiles import load_service_profiles, validate_service_profiles
 from wfmhub.governance_catalog import build_kpi_catalog
@@ -261,15 +262,18 @@ class ExcelTemplateTests(unittest.TestCase):
         self.assertEqual(ford.availability_metric, "service_availability_business")
         self.assertEqual(ford.source_systems, ("CALL_BY_CALL",))
         self.assertEqual(ford.staffing_lobs, ("OEM FR",))
-        self.assertEqual(
-            [group.label for group in ford.groups],
-            ["Ford", "Toyota", "Chery"],
+        self.assertEqual(ford.service_scopes, ("OEM FR",))
+        self.assertEqual(ford.label, "OEM FR")
+        activities = (
+            "Ford", "Toyota-Lexus", "Chery", "GAC", "Premium",
+            "Stellantis-Maserati", "Stellantis-Motorhome", "CSTRUCTR", "Moto-CL",
         )
-        self.assertEqual(ford.flash_queues, (
-            "APFR_PAR_RSA_CSTRUCTR_FORD_ASSISTANCE_FR",
-            "APFR_PAR_RSA_CSTRUCTR_TOYOTA-LEXUS_FR",
-            "APFR_PAR_RSA_CHERY_ASSISTANCE_FR",
-        ))
+        self.assertEqual(ford.flash_total_groups, activities)
+        mapping = load_queue_mapping(REPO / "config/default_queue_mapping.csv")
+        for queue, label in zip(ford.flash_queues, activities, strict=True):
+            self.assertEqual(ford.group_for(queue), label)
+            mapped = mapping.map_actual("STORM", queue, None, None)
+            self.assertEqual((mapped.service_scope, mapped.designation), ("OEM FR", label))
 
     def test_oem_flash_expanded_scope(self):
         day = date(2026, 12, 14)
@@ -279,7 +283,7 @@ class ExcelTemplateTests(unittest.TestCase):
             migrate(config)
             catalog = load_service_profiles(home, config.service_profiles)
             validate_service_profiles(catalog)
-            self.assertEqual(len(catalog.select("ford_oem_fr", date(2026, 12, 13)).flash_queues), 3)
+            self.assertEqual(len(catalog.select("ford_oem_fr", date(2026, 12, 13)).flash_queues), 9)
             profile = catalog.select("ford_oem_fr", day)
             self.assertEqual(len(profile.flash_queues), 9)
             conn = connect(config)
@@ -292,7 +296,7 @@ class ExcelTemplateTests(unittest.TestCase):
                             abandoned, short_abandoned, answered_within_target,
                             talk_seconds, hold_seconds, wrap_seconds, handled_seconds,
                             call_legs, transferred_legs, mapping_sha256, rule_version, rule_sha256
-                        ) VALUES (?, ?, 'CALL_BY_CALL', 'Ford FR', 'Ford FR', ?, 'FR',
+                        ) VALUES (?, ?, 'CALL_BY_CALL', 'OEM FR', 'OEM FR', ?, 'FR',
                                   5, 4, 1, 0, 3, 40, 0, 0, 40, 5, 0, 'test', 'test', 'test')""",
                         [day, f"{day} 09:00:00", queue],
                     )
@@ -309,16 +313,22 @@ class ExcelTemplateTests(unittest.TestCase):
                 try:
                     self.assertFalse(workbook._external_links)
                     sheet = workbook["OEM"]
-                    headers = [cell.value for cell in sheet[35]]
-                    for index in (45, 60):
+                    headers = [cell.value for cell in sheet[48]]
+                    for index in (58, 73):
                         row = dict(zip(headers, (cell.value for cell in sheet[index])))
                         self.assertEqual(row["OEM Entered"], 45)
                         self.assertEqual(row["OEM Handled"], 36)
                         self.assertEqual(row["OEM Handled in SL"], 27)
                         self.assertAlmostEqual(row["TSL OEM"], 0.6)
-                        self.assertEqual(row["GAC Entered"], 5)
-                        self.assertEqual(row["E2E1 Entered"], 15)
-                        self.assertEqual(row["E2E2 Entered"], 10)
+                        for offset, label in enumerate(profile.flash_total_groups):
+                            self.assertEqual(row[f"{label} Entered"], 5)
+                            self.assertEqual(sheet.cell(37 + offset, 1).value, label)
+                            self.assertEqual(sheet.cell(37 + offset, 8).value, 5)
+                            self.assertEqual(sheet.cell(37 + offset, 14).value, 1)
+                    self.assertEqual(sheet["H46"].value, 45)
+                    for column in sheet.column_dimensions.values():
+                        if column.hidden:
+                            self.assertGreater(column.min, headers.index("Data State") + 1)
                 finally:
                     workbook.close()
 
@@ -334,7 +344,7 @@ class ExcelTemplateTests(unittest.TestCase):
                 default_text, encoding="utf-8",
             )
             previous_text = default_text.replace(
-                'description = "Effective-dated service Flash profiles for RSA Netherlands, RSA Belgium, Ford Netherlands, and Ford OEM France."',
+                'description = "Effective-dated service Flash profiles for RSA Netherlands, RSA Belgium, Ford Netherlands, and OEM FR."',
                 'description = "Locally reviewed service profiles."',
                 1,
             )
@@ -346,11 +356,11 @@ class ExcelTemplateTests(unittest.TestCase):
             self.assertEqual(catalog.version, "1.0.0")
             self.assertEqual(
                 catalog.select("ford_oem_fr", date(2026, 9, 1)).flash_total_groups,
-                ("Ford", "Toyota", "Chery"),
+                tuple(group.label for group in catalog.select("ford_oem_fr", date(2026, 9, 1)).groups),
             )
             self.assertEqual(
                 len(catalog.select("ford_oem_fr", date(2026, 9, 1)).flash_queues),
-                3,
+                9,
             )
             self.assertIn("Locally reviewed service profiles", target.read_text(encoding="utf-8"))
 

@@ -606,6 +606,7 @@ def render_v2_dashboard(
     status_kind: str,
     status_note: str | None = None,
     zoom: int = 85,
+    chart_data_column: int = 29,
 ) -> V2Formats:
     """Render the approved measured first screen without business logic.
 
@@ -631,8 +632,8 @@ def render_v2_dashboard(
         ws, formats,
         tuple((label, value, kind, None) for label, value, kind in kpis),
     )
-    left, left_last = _v2_chart(workbook, ws, left_chart, 29)
-    right, right_last = _v2_chart(workbook, ws, right_chart, 35)
+    left, left_last = _v2_chart(workbook, ws, left_chart, chart_data_column)
+    right, right_last = _v2_chart(workbook, ws, right_chart, chart_data_column + 6)
     insert_v2_charts(ws, left, right)
     write_v2_section(ws, formats, action_title)
     for index, header in enumerate(tuple(action_headers)[:7]):
@@ -650,6 +651,6 @@ def render_v2_dashboard(
                 ACTION_FIRST_ROW + offset, index * 4 + 3,
                 value, _v2_value_format(formats, kind, value),
             )
-    ws.set_column(29, max(left_last, right_last), None, None, {"hidden": True})
+    ws.set_column(chart_data_column, max(left_last, right_last), None, None, {"hidden": True})
     ws.set_footer("&LPrepared by Anass ASSRI | WFM&COperational report&RPage &P of &N")
     return formats

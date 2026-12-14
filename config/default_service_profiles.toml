@@ -7,59 +7,22 @@
 [catalog]
 version = "1.0.0"
 default_profile = "ford_oem_fr"
-description = "Effective-dated service Flash profiles for RSA Netherlands, RSA Belgium, Ford Netherlands, and Ford OEM France."
+description = "Effective-dated service Flash profiles for RSA Netherlands, RSA Belgium, Ford Netherlands, and OEM FR."
 
 [[profiles]]
 id = "ford_oem_fr"
-label = "Ford OEM France"
+label = "OEM FR"
 management_lob = "OEM"
-service_scopes = ["Ford FR"]
+service_scopes = ["OEM FR"]
 staffing_lobs = ["OEM FR"]
 source_systems = ["CALL_BY_CALL"]
 flash_source_systems = ["CALL_BY_CALL"]
-flash_sheet = "Flash OEM"
+flash_sheet = "Flash OEM FR"
 flash_layout = "oem_split"
 operating_start_hour = 0
 operating_end_hour = 23
 display_order = 4
-flash_total_groups = ["Ford", "Toyota", "Chery"]
-flash_queues = [
-  "APFR_PAR_RSA_CSTRUCTR_FORD_ASSISTANCE_FR",
-  "APFR_PAR_RSA_CSTRUCTR_TOYOTA-LEXUS_FR",
-  "APFR_PAR_RSA_CHERY_ASSISTANCE_FR",
-]
-service_level_metric = "service_level"
-availability_metric = "service_availability_business"
-aht_metric = "aht_seconds"
-effective_from = 2026-01-01
-effective_to = 2026-12-13
-
-[[profiles.groups]]
-label = "Ford"
-queues = ["APFR_PAR_RSA_CSTRUCTR_FORD_ASSISTANCE_FR"]
-
-[[profiles.groups]]
-label = "Toyota"
-queues = ["APFR_PAR_RSA_CSTRUCTR_TOYOTA-LEXUS_FR"]
-
-[[profiles.groups]]
-label = "Chery"
-queues = ["APFR_PAR_RSA_CHERY_ASSISTANCE_FR"]
-
-[[profiles]]
-id = "ford_oem_fr"
-label = "Ford OEM France"
-management_lob = "OEM"
-service_scopes = ["Ford FR"]
-staffing_lobs = ["OEM FR"]
-source_systems = ["CALL_BY_CALL"]
-flash_source_systems = ["CALL_BY_CALL"]
-flash_sheet = "Flash OEM"
-flash_layout = "oem_split"
-operating_start_hour = 0
-operating_end_hour = 23
-display_order = 4
-flash_total_groups = ["Ford", "Toyota", "Chery", "GAC", "E2E1", "E2E2"]
+flash_total_groups = ["Ford", "Toyota-Lexus", "Chery", "GAC", "Premium", "Stellantis-Maserati", "Stellantis-Motorhome", "CSTRUCTR", "Moto-CL"]
 flash_queues = [
   "APFR_PAR_RSA_CSTRUCTR_FORD_ASSISTANCE_FR",
   "APFR_PAR_RSA_CSTRUCTR_TOYOTA-LEXUS_FR",
@@ -74,14 +37,14 @@ flash_queues = [
 service_level_metric = "service_level"
 availability_metric = "service_availability_business"
 aht_metric = "aht_seconds"
-effective_from = 2026-12-14
+effective_from = 2026-01-01
 
 [[profiles.groups]]
 label = "Ford"
 queues = ["APFR_PAR_RSA_CSTRUCTR_FORD_ASSISTANCE_FR"]
 
 [[profiles.groups]]
-label = "Toyota"
+label = "Toyota-Lexus"
 queues = ["APFR_PAR_RSA_CSTRUCTR_TOYOTA-LEXUS_FR"]
 
 [[profiles.groups]]
@@ -90,24 +53,27 @@ queues = ["APFR_PAR_RSA_CHERY_ASSISTANCE_FR"]
 
 [[profiles.groups]]
 label = "GAC"
-queues = [
-  "APFR_PAR_RSA_GAC_ASSISTANCE_FR",
-]
+queues = ["APFR_PAR_RSA_GAC_ASSISTANCE_FR"]
 
 [[profiles.groups]]
-label = "E2E1"
-queues = [
-  "APFR_PAR_RSA_E2E1_PREMIUM_FR",
-  "APFR_PAR_RSA_E2E1_STELLANTIS-MASERATI_FR",
-  "APFR_PAR_RSA_E2E1_STELLANTIS-MOTORHOME_FR",
-]
+label = "Premium"
+queues = ["APFR_PAR_RSA_E2E1_PREMIUM_FR"]
 
 [[profiles.groups]]
-label = "E2E2"
-queues = [
-  "APFR_PAR_RSA_E2E2_CSTRUCTR_FR",
-  "APFR_PAR_RSA_E2E2_MOTO-CL_FR",
-]
+label = "Stellantis-Maserati"
+queues = ["APFR_PAR_RSA_E2E1_STELLANTIS-MASERATI_FR"]
+
+[[profiles.groups]]
+label = "Stellantis-Motorhome"
+queues = ["APFR_PAR_RSA_E2E1_STELLANTIS-MOTORHOME_FR"]
+
+[[profiles.groups]]
+label = "CSTRUCTR"
+queues = ["APFR_PAR_RSA_E2E2_CSTRUCTR_FR"]
+
+[[profiles.groups]]
+label = "Moto-CL"
+queues = ["APFR_PAR_RSA_E2E2_MOTO-CL_FR"]
 
 [[profiles]]
 id = "ford_nl"

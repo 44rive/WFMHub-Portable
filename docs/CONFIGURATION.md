@@ -53,19 +53,21 @@ FR and VL planning groups even though its service headline is combined.
 
 ### OEM France in RTM Daily Control
 
-For report dates from 14 December 2026, the OEM sheet includes Ford,
-Toyota/Lexus, Chery, GAC, three E2E1 queues (Premium, Stellantis Maserati
-and Stellantis Motorhome) and two E2E2 queues (CSTRUCTR and MOTO-CL).
-The E2E1 and E2E2 columns each combine their respective queues. Earlier
-dates retain Ford, Toyota/Lexus and Chery.
+The OEM tab shows OEM FR totals and each of the nine named activities
+for the full profile period from 1 January 2026. The activity summary
+includes entered, handled, lost, handled in SL, TSL, routed rate and AHT.
+The hourly table below it shows each activity separately. Blank values
+indicate missing evidence. E2E1 and E2E2 occur only in source queue IDs.
+The FORD_FR forecast file maps to the OEM FR comparison scope.
+Capacity continues to use the existing Ford FR planning group.
 
 Run `UPGRADE.cmd` from a newly extracted folder before setup. For each of
 `service_profiles.toml` and `queue_mapping.csv`, the upgrade uses the new
 default if the previous copy matches its previous default byte for byte.
 It preserves custom files. For customized or in-place installs, compare
-the two dated `ford_oem_fr` sections and the APFR queue rows with the new
+the `ford_oem_fr` profile, FORD_FR forecast row and APFR queue rows with the new
 defaults. Merge the changes into the operational files, keeping local
-overrides and avoiding overlapping dates. Refresh Call-by-Call data and
+overrides and avoiding overlapping dates. Refresh forecast and Call-by-Call data and
 regenerate RTM Daily Control.
 
 ## Formula catalogs

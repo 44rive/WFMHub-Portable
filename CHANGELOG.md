@@ -1,5 +1,12 @@
 # Release notes
 
+## 1.1.4
+
+- Corrected the service scope to OEM FR and split all nine activities
+  in the OEM Flash for the full reporting period. Added daily activity
+  totals above the hourly breakdown and moved hidden chart data clear
+  of the hourly columns. The OEM tab name stays unchanged.
+
 ## 1.1.3
 
 - Expanded the RTM OEM France Flash to nine queues from 14 December 2026.

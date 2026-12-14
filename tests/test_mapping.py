@@ -19,7 +19,7 @@ class QueueMappingTests(unittest.TestCase):
             "RSA_NL_09-2026.txt": "RSA NL",
             "RSA_BE_09-2026.txt": "RSA BE",
             "FORD_NL_09-2026.txt": "Ford NL",
-            "FORD_FR_09-2026.txt": "Ford FR",
+            "FORD_FR_09-2026.txt": "OEM FR",
         }.items():
             result = mapping.map_forecast(filename, "Combined - All Media")
             self.assertEqual((result.service_scope, result.comparison_scope), (scope, scope))
@@ -49,7 +49,7 @@ class QueueMappingTests(unittest.TestCase):
         ):
             self.assertEqual(
                 mapping.map_actual("STORM", queue, None, None).service_scope,
-                "Ford FR",
+                "OEM FR",
             )
 
     def test_unknown_queue_is_explicitly_unmapped(self):

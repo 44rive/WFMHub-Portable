@@ -874,6 +874,37 @@ def _flash_cards(
     ]
 
 
+def _write_oem_activity_summary(
+    ws, book: DecisionWorkbook, profile: ServiceProfile, start: int,
+    groups: dict[str, dict[str, Any] | None], total: dict[str, Any] | None,
+    formats: dict[str, Any],
+) -> int:
+    """Fit all activity totals into the dashboard width above the hourly table."""
+    columns = (
+        (0, 6, "Activity", None, "body"),
+        (7, 9, "Entered", "offered", "integer"),
+        (10, 12, "Handled", "answered", "integer"),
+        (13, 15, "Lost", "abandoned", "integer"),
+        (16, 18, "Handled in SL", "answered_within_target", "integer"),
+        (19, 21, "TSL", "service_level", "percent"),
+        (22, 24, "Routed rate", "availability", "percent"),
+        (25, 27, "AHT (s)", "aht_seconds", "integer"),
+    )
+    ws.merge_range(start, 0, start, 27, "OEM FR  /  ACTIVITY TOTALS", book.report.section)
+    for left, right, header, _, _ in columns:
+        ws.merge_range(start + 1, left, start + 1, right, header, book.report.header)
+    labels = _oem_labels(profile)
+    for offset, label in enumerate((*labels, "OEM FR total")):
+        is_total = offset == len(labels)
+        values = (total if is_total else groups.get(label)) or {}
+        for left, right, _, key, kind in columns:
+            value = label if key is None else values.get(key)
+            fmt = (formats["total" if key is None else "total_" + kind]
+                   if is_total else getattr(book.report, kind))
+            ws.merge_range(start + 2 + offset, left, start + 2 + offset, right, value, fmt)
+    return start + len(labels) + 4
+
+
 def _add_flash_sheet(
     book: DecisionWorkbook,
     profile: ServiceProfile,
@@ -929,11 +960,12 @@ def _add_flash_sheet(
     hourly_categories = tuple(str(row.get("hour_label") or "") for row in hourly)
     render_v2_dashboard(
         book.report.workbook, ws,
-        title=f"{sheet_name.upper()} SERVICE FLASH",
+        title=f"{profile.label.upper() if profile.flash_layout == 'oem_split' else sheet_name.upper()} SERVICE FLASH",
+        chart_data_column=max(29, len(headers) + 1),
         filters=(
             ("Date", report_day.isoformat()),
             ("Snapshot", cutoff_text.replace("through ", "")),
-            ("Queue scope", "Configured"),
+            ("Queue scope", profile.label if profile.flash_layout == "oem_split" else "Configured"),
             ("Attendance", f"{pulse['checkpoint']:%H:%M}"),
         ),
         kpis=(
@@ -970,6 +1002,12 @@ def _add_flash_sheet(
     )
     formats = _formats(book)
     table_row = 34
+    if profile.flash_layout == "oem_split":
+        table_row = _write_oem_activity_summary(
+            ws, book, profile, table_row, group_totals, total, formats,
+        )
+        ws.set_row(table_row, 90)
+        ws.set_column(28, len(headers) - 1, 16)
     for column, header in enumerate(headers):
         ws.write(table_row, column, header, book.report.header)
     for row_index, values in enumerate(display_rows, table_row + 1):
