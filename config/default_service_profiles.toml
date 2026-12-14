@@ -32,6 +32,7 @@ service_level_metric = "service_level"
 availability_metric = "service_availability_business"
 aht_metric = "aht_seconds"
 effective_from = 2026-01-01
+effective_to = 2026-12-13
 
 [[profiles.groups]]
 label = "Ford"
@@ -44,6 +45,69 @@ queues = ["APFR_PAR_RSA_CSTRUCTR_TOYOTA-LEXUS_FR"]
 [[profiles.groups]]
 label = "Chery"
 queues = ["APFR_PAR_RSA_CHERY_ASSISTANCE_FR"]
+
+[[profiles]]
+id = "ford_oem_fr"
+label = "Ford OEM France"
+management_lob = "OEM"
+service_scopes = ["Ford FR"]
+staffing_lobs = ["OEM FR"]
+source_systems = ["CALL_BY_CALL"]
+flash_source_systems = ["CALL_BY_CALL"]
+flash_sheet = "Flash OEM"
+flash_layout = "oem_split"
+operating_start_hour = 0
+operating_end_hour = 23
+display_order = 4
+flash_total_groups = ["Ford", "Toyota", "Chery", "GAC", "E2E1", "E2E2"]
+flash_queues = [
+  "APFR_PAR_RSA_CSTRUCTR_FORD_ASSISTANCE_FR",
+  "APFR_PAR_RSA_CSTRUCTR_TOYOTA-LEXUS_FR",
+  "APFR_PAR_RSA_CHERY_ASSISTANCE_FR",
+  "APFR_PAR_RSA_GAC_ASSISTANCE_FR",
+  "APFR_PAR_RSA_E2E1_PREMIUM_FR",
+  "APFR_PAR_RSA_E2E1_STELLANTIS-MASERATI_FR",
+  "APFR_PAR_RSA_E2E1_STELLANTIS-MOTORHOME_FR",
+  "APFR_PAR_RSA_E2E2_CSTRUCTR_FR",
+  "APFR_PAR_RSA_E2E2_MOTO-CL_FR",
+]
+service_level_metric = "service_level"
+availability_metric = "service_availability_business"
+aht_metric = "aht_seconds"
+effective_from = 2026-12-14
+
+[[profiles.groups]]
+label = "Ford"
+queues = ["APFR_PAR_RSA_CSTRUCTR_FORD_ASSISTANCE_FR"]
+
+[[profiles.groups]]
+label = "Toyota"
+queues = ["APFR_PAR_RSA_CSTRUCTR_TOYOTA-LEXUS_FR"]
+
+[[profiles.groups]]
+label = "Chery"
+queues = ["APFR_PAR_RSA_CHERY_ASSISTANCE_FR"]
+
+[[profiles.groups]]
+label = "GAC"
+queues = [
+  "APFR_PAR_RSA_GAC_ASSISTANCE_FR",
+]
+
+[[profiles.groups]]
+label = "E2E1"
+queues = [
+  "APFR_PAR_RSA_E2E1_PREMIUM_FR",
+  "APFR_PAR_RSA_E2E1_STELLANTIS-MASERATI_FR",
+  "APFR_PAR_RSA_E2E1_STELLANTIS-MOTORHOME_FR",
+]
+
+[[profiles.groups]]
+label = "E2E2"
+queues = [
+  "APFR_PAR_RSA_E2E2_CSTRUCTR_FR",
+  "APFR_PAR_RSA_E2E2_MOTO-CL_FR",
+]
 
 [[profiles]]
 id = "ford_nl"

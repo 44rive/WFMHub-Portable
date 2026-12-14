@@ -51,6 +51,23 @@ forecast_staff_type,schedule_assignment,staff_type
 Multiple rows may belong to one Management LOB. RSA BE intentionally separates
 FR and VL planning groups even though its service headline is combined.
 
+### OEM France in RTM Daily Control
+
+For report dates from 14 December 2026, the OEM sheet includes Ford,
+Toyota/Lexus, Chery, GAC, three E2E1 queues (Premium, Stellantis Maserati
+and Stellantis Motorhome) and two E2E2 queues (CSTRUCTR and MOTO-CL).
+The E2E1 and E2E2 columns each combine their respective queues. Earlier
+dates retain Ford, Toyota/Lexus and Chery.
+
+Run `UPGRADE.cmd` from a newly extracted folder before setup. For each of
+`service_profiles.toml` and `queue_mapping.csv`, the upgrade uses the new
+default if the previous copy matches its previous default byte for byte.
+It preserves custom files. For customized or in-place installs, compare
+the two dated `ford_oem_fr` sections and the APFR queue rows with the new
+defaults. Merge the changes into the operational files, keeping local
+overrides and avoiding overlapping dates. Refresh Call-by-Call data and
+regenerate RTM Daily Control.
+
 ## Formula catalogs
 
 `metric_catalog.toml` owns calculation expressions, component names, target,

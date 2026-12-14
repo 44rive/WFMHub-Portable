@@ -40,6 +40,12 @@ class QueueMappingTests(unittest.TestCase):
             "APFR_PAR_RSA_CSTRUCTR_FORD_ASSISTANCE_FR",
             "APFR_PAR_RSA_CSTRUCTR_TOYOTA-LEXUS_FR",
             "APFR_PAR_RSA_CHERY_ASSISTANCE_FR",
+            "APFR_PAR_RSA_GAC_ASSISTANCE_FR",
+            "APFR_PAR_RSA_E2E1_PREMIUM_FR",
+            "APFR_PAR_RSA_E2E1_STELLANTIS-MASERATI_FR",
+            "APFR_PAR_RSA_E2E1_STELLANTIS-MOTORHOME_FR",
+            "APFR_PAR_RSA_E2E2_CSTRUCTR_FR",
+            "APFR_PAR_RSA_E2E2_MOTO-CL_FR",
         ):
             self.assertEqual(
                 mapping.map_actual("STORM", queue, None, None).service_scope,

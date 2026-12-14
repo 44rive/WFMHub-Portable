@@ -122,7 +122,18 @@ def test_fresh_schema_backup_and_portable_adoption_preserve_data():
             )
         backup = backup_database(old_config)
         assert sqlite3.connect(backup).execute("PRAGMA quick_check").fetchone()[0] == "ok"
+        for name in ("queue_mapping.csv", "service_profiles.toml"):
+            (new_home / "config" / name).unlink(missing_ok=True)
+        old_profiles = old_home / "config" / "service_profiles.toml"
+        old_profiles.write_text("# Previous release\n" + old_profiles.read_text())
+        shutil.copy2(old_profiles, old_profiles.with_name("default_service_profiles.toml"))
+        old_mapping = old_home / "config" / "queue_mapping.csv"
+        old_mapping.write_text(old_mapping.read_text() + "queue,STORM,TEST,Test,Test\n")
         database, applied = adopt_portable_install(new_home, old_home)
+        assert (new_home / "config/queue_mapping.csv").read_bytes() == old_mapping.read_bytes()
+        assert (new_home / "config/service_profiles.toml").read_bytes() == (
+            new_home / "config/default_service_profiles.toml"
+        ).read_bytes()
         assert database.is_file()
         assert applied == []
         assert (new_home / "config" / "capacity_mapping.csv").read_text(encoding="utf-8") == old_capacity.read_text(encoding="utf-8")

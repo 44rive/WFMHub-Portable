@@ -230,13 +230,14 @@ def validate_service_profiles(
     catalog: ServiceProfileCatalog,
     metric_catalog: MetricCatalog | None = None,
 ) -> list[str]:
-    flash_sheets: set[str] = set()
     for left_index, left in enumerate(catalog.profiles):
         for right in catalog.profiles[left_index + 1:]:
-            if left.profile_id != right.profile_id:
+            if left.effective_from > (right.effective_to or date.max) or right.effective_from > (left.effective_to or date.max):
                 continue
-            if left.effective_from <= (right.effective_to or date.max) and right.effective_from <= (left.effective_to or date.max):
+            if left.profile_id == right.profile_id:
                 raise ServiceProfileError(f"Overlapping effective dates for service profile {left.profile_id!r}")
+            if left.flash_sheet.casefold() == right.flash_sheet.casefold():
+                raise ServiceProfileError(f"Duplicate flash sheet name {left.flash_sheet!r}")
     if metric_catalog is not None:
         known = set(metric_catalog.metric_ids())
         for profile in catalog.profiles:
@@ -266,12 +267,6 @@ def validate_service_profiles(
             raise ServiceProfileError(
                 f"Service profile {profile.profile_id!r} has duplicate flash_queues"
             )
-        key = profile.flash_sheet.casefold()
-        if key in flash_sheets:
-            raise ServiceProfileError(
-                f"Duplicate flash sheet name {profile.flash_sheet!r}"
-            )
-        flash_sheets.add(key)
     return [
         f"Service profiles {catalog.version} are valid.",
         f"SHA-256: {catalog.sha256}",

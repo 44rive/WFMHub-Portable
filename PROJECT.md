@@ -83,6 +83,10 @@ queues are included in the business-approved Ford Netherlands and RSA Belgium
 Flash scopes where configured; staffing ownership is still determined from
 employee/schedule mappings rather than inferred from the queue name.
 
+From 14 December 2026, the OEM France Flash includes nine APFR queues
+across Ford, Toyota/Lexus, Chery, GAC, E2E1 and E2E2. The earlier three
+queues remain the scope for prior reporting days. Staffing stays on OEM FR.
+
 Every Flash shows 00:00–23:00. Current-day actuals stop at the latest loaded
 Call-by-Call interval; future cells stay blank.
 

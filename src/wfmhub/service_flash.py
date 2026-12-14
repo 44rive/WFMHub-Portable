@@ -791,6 +791,18 @@ def _table_value_format(book: DecisionWorkbook, header: str):
     return book.report.body
 
 
+def _oem_labels(profile: ServiceProfile) -> tuple[str, ...]:
+    return profile.flash_total_groups or tuple(group.label for group in profile.groups)
+
+
+def _oem_values(profile: ServiceProfile, groups: dict[str, dict[str, Any] | None]) -> list[Any]:
+    return [
+        (groups.get(label) or {}).get(metric)
+        for label in _oem_labels(profile)
+        for metric in ("offered", "answered", "answered_within_target", "service_level")
+    ]
+
+
 def _flash_columns(
     profile: ServiceProfile,
     hourly: Sequence[dict[str, Any]],
@@ -799,28 +811,20 @@ def _flash_columns(
         headers = [
             "Hour", "Forecast",
             "OEM Entered", "OEM Handled", "OEM Handled in SL", "TSL OEM",
-            "Ford Entered", "Ford Handled", "Ford Handled in SL", "TSL Ford",
-            "Toyota Entered", "Toyota Handled", "Toyota Handled in SL", "TSL Toyota",
-            "Chery Entered", "Chery Handled", "Chery Handled in SL", "TSL Chery",
+            *(header for label in _oem_labels(profile) for header in (
+                f"{label} Entered", f"{label} Handled", f"{label} Handled in SL", f"TSL {label}",
+            )),
             "Variance", "Routed Rate", "AHT", "No Show HC",
             "Scheduled HC", "Logged HC", "Productive HC", "Available HC",
             "Unavailable HC", "BO HC", "Data State",
         ]
         rows = []
         for row in hourly:
-            ford = row["groups"].get("Ford") or {}
-            chery = row["groups"].get("Chery") or {}
-            toyota = row["groups"].get("Toyota") or {}
             rows.append([
                 row["hour_label"], row["forecast"],
                 row["offered"], row.get("answered"),
                 row.get("answered_within_target"), row["service_level"],
-                ford.get("offered"), ford.get("answered"),
-                ford.get("answered_within_target"), ford.get("service_level"),
-                toyota.get("offered"), toyota.get("answered"),
-                toyota.get("answered_within_target"), toyota.get("service_level"),
-                chery.get("offered"), chery.get("answered"),
-                chery.get("answered_within_target"), chery.get("service_level"),
+                *_oem_values(profile, row["groups"]),
                 row.get("volume_variance"), row["availability"],
                 row["aht_seconds"], row.get("no_show_hc"),
                 row.get("scheduled_hc"), row.get("logged_hc"),
@@ -987,19 +991,11 @@ def _add_flash_sheet(
     ws.write(total_row, 0, label, formats["total"])
     total_values = {**pulse, **(total or {})}
     if profile.flash_layout == "oem_split":
-        ford = group_totals.get("Ford") or {}
-        toyota = group_totals.get("Toyota") or {}
-        chery = group_totals.get("Chery") or {}
         values = [
             total_values.get("forecast"),
             total_values.get("offered"), total_values.get("answered"),
             total_values.get("answered_within_target"), total_values.get("service_level"),
-            ford.get("offered"), ford.get("answered"),
-            ford.get("answered_within_target"), ford.get("service_level"),
-            toyota.get("offered"), toyota.get("answered"),
-            toyota.get("answered_within_target"), toyota.get("service_level"),
-            chery.get("offered"), chery.get("answered"),
-            chery.get("answered_within_target"), chery.get("service_level"),
+            *_oem_values(profile, group_totals),
             total_values.get("volume_variance"), total_values.get("availability"),
             total_values.get("aht_seconds"),
             total_values.get("no_show_hc"),
@@ -1500,14 +1496,14 @@ def build_service_flashes_workbook(
             )
         oem_groups = next(
             (
-                profile.flash_total_groups for profile in profiles
+                _oem_labels(profile) for profile in profiles
                 if profile.flash_layout == "oem_split"
             ),
             (),
         )
         book.definitions([
             ("Volume Actual", "Every inbound entry into a mapped Flash queue", "Storm Total Entered", "A transfer entering another mapped queue is another queue entry"),
-            ("OEM visible scope", " and ".join(oem_groups) or "Every configured group", "Matches the supplied queue reference", "Exactly one APFR Ford queue, one APFR Toyota/Lexus queue, and one APFR Chery queue"),
+            ("OEM visible scope", ", ".join(oem_groups) or "Every configured group", "Matches the supplied queue reference", "Each queue in the active OEM allowlist contributes once to the total"),
             ("Volume Handled", "Inbound queue entry routed to an agent", "Storm Total Routed", "Agent may be outside the FTE roster; the queue is the service boundary"),
             ("Response time", "Total Queue Wait Time + Ringing Duration", "Storm threshold clock", "Reproduced from the Call-by-Call business reference"),
             ("Volume Handled in SL", f"Routed queue entry with response time < {rulebook.target_seconds} seconds", "SLA numerator", "Threshold is editable in wfm_rules.toml"),

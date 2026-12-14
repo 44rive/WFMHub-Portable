@@ -1,5 +1,12 @@
 # Release notes
 
+## 1.1.3
+
+- Expanded the RTM OEM France Flash to nine queues from 14 December 2026.
+  Added GAC, E2E1 and E2E2 hourly and daily figures.
+- UPGRADE.cmd adopts the new queue mapping and service profile defaults
+  when the respective previous file still matches its shipped default.
+
 ## 1.1.2
 
 - Switched PCS's normal shared-workbook workflow to six Hub-generated CSVs

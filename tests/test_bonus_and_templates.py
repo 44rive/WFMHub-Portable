@@ -15,7 +15,8 @@ from wfmhub.bonus import DEFAULT_BONUS_KPIS, import_bonus_matrix, build_bonus_pe
 from wfmhub.config import load_config
 from wfmhub.database import connect, migrate
 from wfmhub.on_demand_analysis import build_analysis_workbook
-from wfmhub.service_profiles import load_service_profiles
+from wfmhub.service_flash import build_service_flashes_workbook
+from wfmhub.service_profiles import load_service_profiles, validate_service_profiles
 from wfmhub.governance_catalog import build_kpi_catalog
 from wfmhub.report_packs import report_current_path
 
@@ -269,6 +270,57 @@ class ExcelTemplateTests(unittest.TestCase):
             "APFR_PAR_RSA_CSTRUCTR_TOYOTA-LEXUS_FR",
             "APFR_PAR_RSA_CHERY_ASSISTANCE_FR",
         ))
+
+    def test_oem_flash_expanded_scope(self):
+        day = date(2026, 12, 14)
+        with tempfile.TemporaryDirectory() as folder:
+            home = _home(Path(folder))
+            config = load_config(home)
+            migrate(config)
+            catalog = load_service_profiles(home, config.service_profiles)
+            validate_service_profiles(catalog)
+            self.assertEqual(len(catalog.select("ford_oem_fr", date(2026, 12, 13)).flash_queues), 3)
+            profile = catalog.select("ford_oem_fr", day)
+            self.assertEqual(len(profile.flash_queues), 9)
+            conn = connect(config)
+            try:
+                for queue in (*profile.flash_queues, "APFR_PAR_RSA_UNLISTED_FR"):
+                    conn.execute(
+                        """INSERT INTO mart.call_service_hour (
+                            business_date, hour_start, source_system, service_scope,
+                            comparison_scope, queue, language, offered, answered,
+                            abandoned, short_abandoned, answered_within_target,
+                            talk_seconds, hold_seconds, wrap_seconds, handled_seconds,
+                            call_legs, transferred_legs, mapping_sha256, rule_version, rule_sha256
+                        ) VALUES (?, ?, 'CALL_BY_CALL', 'Ford FR', 'Ford FR', ?, 'FR',
+                                  5, 4, 1, 0, 3, 40, 0, 0, 40, 5, 0, 'test', 'test', 'test')""",
+                        [day, f"{day} 09:00:00", queue],
+                    )
+                path = build_service_flashes_workbook(conn, config, day, day)
+            finally:
+                conn.close()
+            with ZipFile(path) as archive:
+                self.assertIsNone(archive.testzip())
+                for name in archive.namelist():
+                    if name.endswith((".xml", ".rels")):
+                        ElementTree.fromstring(archive.read(name))
+            for data_only in (True, False):
+                workbook = load_workbook(path, data_only=data_only)
+                try:
+                    self.assertFalse(workbook._external_links)
+                    sheet = workbook["OEM"]
+                    headers = [cell.value for cell in sheet[35]]
+                    for index in (45, 60):
+                        row = dict(zip(headers, (cell.value for cell in sheet[index])))
+                        self.assertEqual(row["OEM Entered"], 45)
+                        self.assertEqual(row["OEM Handled"], 36)
+                        self.assertEqual(row["OEM Handled in SL"], 27)
+                        self.assertAlmostEqual(row["TSL OEM"], 0.6)
+                        self.assertEqual(row["GAC Entered"], 5)
+                        self.assertEqual(row["E2E1 Entered"], 15)
+                        self.assertEqual(row["E2E2 Entered"], 10)
+                finally:
+                    workbook.close()
 
     def test_service_profile_catalog_preserves_existing_user_file(self):
         with tempfile.TemporaryDirectory() as folder:

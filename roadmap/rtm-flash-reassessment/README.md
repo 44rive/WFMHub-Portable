@@ -30,7 +30,7 @@ real operational examples before implementation.
 
 ## Current code findings that require reconciliation
 
-- The OEM service Flash uses three APFR Ford/Toyota/Chery call queues. Its
+- The OEM service Flash uses nine APFR queues from 14 December 2026. Its
   attendance population uses FTE LOB `OEM FR`, not a Ford-only Staff Type.
   The default capacity mapping contains an ACM Staff Type within that broader
   OEM/Ford FR planning group. The reported `17 BO HC` cannot be explained or

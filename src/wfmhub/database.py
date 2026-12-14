@@ -437,6 +437,12 @@ def adopt_portable_install(new_home: Path, old_home: Path) -> tuple[Path, list[s
         target_file = new_config_dir / name
         if not source_file.is_file() or target_file.exists():
             continue
+        if name in {"queue_mapping.csv", "service_profiles.toml"}:
+            old_default = source_file.with_name("default_" + name)
+            new_default = target_file.with_name("default_" + name)
+            if (old_default.is_file() and new_default.is_file()
+                    and source_file.read_bytes() == old_default.read_bytes()):
+                source_file = new_default
         shutil.copy2(source_file, target_file)
     copied_config = new_config_dir / "wfmhub.toml"
     if copied_config.is_file():
